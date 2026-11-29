@@ -714,6 +714,17 @@ static void dispatch_action_buffer(const char* data, size_t size)
         return;
     }
 
+    // Emergency stop — release. Drives peripheral latches back to their
+    // deasserted state (RoboClaw estop_pin → LOW) so motor commands flow
+    // again. Direct pin outputs are NOT auto-restored; the host resends
+    // whatever values it wants. Same contract as the RP2040 handler.
+    if (strstr(data, "\"action\":\"clear_estop\"") ||
+        strstr(data, "\"action\": \"clear_estop\"")) {
+        saint_log_publish("info", "Estop released");
+        pin_control_clear_estop();
+        return;
+    }
+
     // Named, argument-carrying commands routed to a specific peripheral
     // — e.g. the Kangaroo teach tune (tune_enter / tune_jog / tune_go /
     // tune_abort). Channels only carry floats, so verbs with structured
@@ -724,13 +735,6 @@ static void dispatch_action_buffer(const char* data, size_t size)
         (void)peripheral_command_handle_json(data);
         return;
     }
-    // NOTE: Teensy has no clear_estop action handler today because
-    // firmware/teensy41/src/pin_control.cpp doesn't implement
-    // pin_control_clear_estop. RP2040 does. This is a feature-parity
-    // gap, not a logging gap — flagged here so the next person looking
-    // at the dispatcher knows it's intentional. Tracked separately
-    // from the logging-alignment work.
-
     pin_control_apply_json(data, size);
 }
 

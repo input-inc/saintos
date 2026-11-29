@@ -454,6 +454,20 @@ void pin_control_estop(void)
     Serial.printf("ESTOP: Complete\n");
 }
 
+void pin_control_clear_estop(void)
+{
+    // Release the latch. Mirrors the RP2040 implementation. Pins driven
+    // directly (PWM/servo/digital) are NOT restored to their pre-stop
+    // values — we no longer know what the operator wanted, so the next
+    // set_value from the host brings them back. The important part is
+    // the peripheral drivers' clear_estop hooks, which release hardware
+    // latches (e.g. RoboClaw's S3 estop_pin back to LOW) so motor
+    // controllers come out of safety mode without a power cycle.
+    Serial.printf("ESTOP CLEAR: releasing peripheral latches\n");
+    peripheral_clear_estop_all();
+    Serial.printf("ESTOP CLEAR: Complete\n");
+}
+
 /* Route a set_channel write for the onboard LED (peripheral type
  * "neopixel" — same id used for the Feather's WS2812 so the dashboard
  * widget targets either platform identically). RGB and brightness

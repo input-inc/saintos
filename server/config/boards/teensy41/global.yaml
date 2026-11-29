@@ -26,8 +26,8 @@ gpio_count: 42
 # pins that the Teensy core (NXP HAL + cores/teensy4) actually wires
 # to a given peripheral instance.
 pin_capabilities:
-  - {gpio:  0, default_name: "D0",  caps: ["digital_in", "digital_out", "pwm", "uart_tx", "spi_cs"]}     # UART1 TX, SPI1 CS
-  - {gpio:  1, default_name: "D1",  caps: ["digital_in", "digital_out", "pwm", "uart_rx", "spi_rx"]}     # UART1 RX, SPI1 MISO
+  - {gpio:  0, default_name: "D0",  caps: ["digital_in", "digital_out", "pwm", "uart_rx", "spi_cs"]}     # UART1 RX, SPI1 CS
+  - {gpio:  1, default_name: "D1",  caps: ["digital_in", "digital_out", "pwm", "uart_tx", "spi_rx"]}     # UART1 TX, SPI1 MISO
   - {gpio:  2, default_name: "D2",  caps: ["digital_in", "digital_out", "pwm"]}
   - {gpio:  3, default_name: "D3",  caps: ["digital_in", "digital_out", "pwm"]}
   - {gpio:  4, default_name: "D4",  caps: ["digital_in", "digital_out", "pwm"]}
@@ -72,8 +72,11 @@ pin_capabilities:
 # All UART (tx, rx) combinations legal at the chip level. The Teensy 4.1
 # exposes 8 HardwareSerial instances (Serial1..Serial8); the firmware's
 # uart_pin_pairs.cpp is the canonical source of these defaults.
+# Serial1 is TX=1/RX=0 (pin 0 = RX1). It was listed backwards as
+# TX=0/RX=1 until 2026-11; the firmware still accepts 0/1 as a legacy
+# alias for Serial1 so configs saved then keep working.
 uart_pairs:
-  - {uart: 1, tx:  0, rx:  1}
+  - {uart: 1, tx:  1, rx:  0}
   - {uart: 2, tx:  8, rx:  7}
   - {uart: 3, tx: 14, rx: 15}
   - {uart: 4, tx: 17, rx: 16}
