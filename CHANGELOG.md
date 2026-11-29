@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.2.5 — 2026-11-29
+
+Changes since v0.2.4 (2026-11-19): two Teensy 4.1 fixes that affect
+RoboClaw Solo motor controllers (and other serial peripherals on
+Serial1). Server and Teensy firmware only.
+
+### Upgrade notes — read before installing
+
+- **Reflash Teensy nodes.** Both fixes are in the Teensy firmware.
+  RP2040 and Raspberry Pi nodes are unchanged.
+- **Check Serial1 wiring on Teensy nodes.** The UI used to label pin 0
+  as TX and pin 1 as RX. It's the other way round: pin 0 is RX1, pin 1
+  is TX1. If you wired by the old labels, swap the two lines: Teensy
+  pin 1 to the RoboClaw's S1, pin 0 to its S2.
+- **Re-pick the UART pair on existing Serial1 peripherals.** A
+  peripheral saved on the old 0/1 pair keeps working (the firmware still
+  accepts it), but its UART dropdown shows blank. Pick
+  "TX=GP1, RX=GP0" once and save.
+
+### Teensy firmware
+
+- **Serial1 TX/RX labels fixed** in the firmware pin table and the
+  Teensy board config. Serial2–Serial8 were already correct.
+- **E-stop release works on Teensy.** After an e-stop, a RoboClaw with
+  an `estop_pin` stayed locked until the Teensy rebooted, because the
+  Teensy ignored the server's release command. It now releases the
+  latch the same way the RP2040 does.
+
 ## v0.2.4 — 2026-11-19
 
 Changes since v0.2.3 (2026-10-07): fixes for current Raspberry Pi OS
